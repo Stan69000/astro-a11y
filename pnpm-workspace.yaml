@@ -7,3 +7,9 @@ packages:
 # remove this override once ESLint depends on minimatch 11.
 overrides:
   minimatch@<11.0.1: '>=11.0.1 <12'
+
+# Chaîne d'approvisionnement : pnpm n'installe une version qu'après 7 jours
+# (10080 min), le temps qu'un paquet piégé soit détecté et retiré. Même délai
+# que le cooldown Dependabot. Correctif urgent plus récent : l'ajouter à
+# minimumReleaseAgeExclude (ex. « - next@15.5.29 »), puis le retirer.
+minimumReleaseAge: 10080
