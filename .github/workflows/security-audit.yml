@@ -5,6 +5,11 @@ on:
     - cron: "17 6 * * 1"
   workflow_dispatch:
 
+# Jeton GITHUB_TOKEN en lecture seule par défaut ; un job qui a besoin de
+# plus le déclare lui-même.
+permissions:
+  contents: read
+
 jobs:
   audit:
     runs-on: ubuntu-latest
