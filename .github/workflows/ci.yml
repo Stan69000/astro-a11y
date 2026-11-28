@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
 
+# Jeton GITHUB_TOKEN en lecture seule par défaut ; un job qui a besoin de
+# plus le déclare lui-même.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
