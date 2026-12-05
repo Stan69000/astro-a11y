@@ -38,7 +38,7 @@
     "build": "node ../../scripts/copy-package.js src dist"
   },
   "dependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "playwright": "^1.65.1"
   }
 }
