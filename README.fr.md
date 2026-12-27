@@ -293,7 +293,7 @@ Toutes les pages pré-rendues sont analysées, y compris celles générées par 
 
 ## Porté par Le Singe du Numérique
 
-`astro-a11y` est porté par [Le Singe du Numérique](https://lesingedunumerique.fr), association de sensibilisation au numérique et à la cybersécurité. C'est le projet compagnon de [rgaa-audit](https://stan69000.github.io/rgaa-audit/).
+`astro-a11y` est porté par [Le Singe du Numérique](https://lesingedunumerique.fr), association de sensibilisation au numérique et à la cybersécurité. C'est le projet compagnon de [rgaa-audit](https://lesingedunumerique.fr/outils/rgaa-audit/).
 
 Les deux outils partagent le même référentiel RGAA (version 4.1.2, intitulés officiels des 106 critères, générés depuis la source DINUM) : `packages/core/src/rgaa-criteria.cjs` est une copie exacte du fichier de rgaa-audit, synchronisée avec `node scripts/sync-rgaa-reference.js` et vérifiée chaque semaine par le workflow *RGAA reference*.
 
