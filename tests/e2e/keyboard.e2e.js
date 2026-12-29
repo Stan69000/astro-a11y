@@ -77,6 +77,57 @@ test('focus moving inside a closed shadow root is not a trap', async () => {
   assert.deepEqual(ids(await check('closed-shadow.html')), []);
 });
 
+test('accepts a focus indicator drawn on the card around a single link', async () => {
+  assert.deepEqual(ids(await check('card-outline.html')), []);
+});
+
+test('a style change on a block shared by several links does not count as visible focus', async () => {
+  const issues = await check('wide-block.html');
+  assert.deepEqual(ids(issues), ['keyboard-focus-visible']);
+  assert.deepEqual(
+    issues[0].nodes.map((node) => node.target),
+    ['#one', '#two', '#three']
+  );
+});
+
+test('a card fading in does not hide a removed focus outline', async () => {
+  const issues = await check('fade-in-card.html');
+  assert.deepEqual(ids(issues), ['keyboard-focus-visible']);
+  assert.deepEqual(
+    issues[0].nodes.map((node) => node.target),
+    ['#hidden-focus']
+  );
+});
+
+test('a submenu opening on focus does not hide a removed focus outline', async () => {
+  const issues = await check('open-on-focus.html');
+  const invisible = issues.find((issue) => issue.id === 'keyboard-focus-visible');
+  assert.ok(invisible?.nodes.some((node) => node.target === '#menu'));
+});
+
+test('the inner stops of date and time fields are not a trap', async () => {
+  assert.deepEqual(ids(await check('date-fields.html')), []);
+});
+
+test('keeps checking the elements after a date field', async () => {
+  const issues = await check('after-date-field.html');
+  assert.deepEqual(ids(issues), ['keyboard-focus-visible']);
+  assert.deepEqual(
+    issues[0].nodes.map((node) => node.target),
+    ['#last']
+  );
+});
+
+test('detects a date field that really traps the focus', async () => {
+  const issues = await check('date-trap.html');
+  assert.ok(ids(issues).includes('keyboard-trap'));
+  const trap = issues.find((issue) => issue.id === 'keyboard-trap');
+  assert.deepEqual(
+    trap.nodes.map((node) => node.target),
+    ['#date']
+  );
+});
+
 test('reports outcomes per rule and French texts', async () => {
   const page = await browser.newPage();
   try {

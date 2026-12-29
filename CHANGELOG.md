@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- No more false `keyboard-focus-visible` when the indicator is drawn on the card around a link, e.g. `li:has(a:focus-visible) { outline: … }`. Only blocks that hold no other focusable element count: a change on a wider block does not show which element has the focus.
+- No more false `keyboard-trap` (critical) on date and time fields, where Chromium stops on the day, month, year and picker button in turn. The rest of the page is now checked too: the walk used to end at the field.
+
 ## [0.2.3] - 2026-11-15
 
 ### Fixed

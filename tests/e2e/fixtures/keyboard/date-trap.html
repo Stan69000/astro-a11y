@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Date field that keeps the focus</title>
+  </head>
+  <body>
+    <main>
+      <label>Date <input id="date" type="date" /></label>
+      <a href="/one">One</a>
+      <a href="/two">Two</a>
+    </main>
+    <script>
+      document.getElementById('date').addEventListener('keydown', (event) => {
+        if (event.key === 'Tab') event.preventDefault();
+      });
+    </script>
+  </body>
+</html>
