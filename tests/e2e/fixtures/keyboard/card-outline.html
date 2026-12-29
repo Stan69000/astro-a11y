@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Outline on the card</title>
+    <style>
+      a:focus-visible {
+        outline: none;
+      }
+      li:has(a:focus-visible) {
+        outline: 3px solid #1d4ed8;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <ul>
+        <li>
+          <h2><a href="/one">One</a></h2>
+        </li>
+        <li>
+          <h2><a href="/two">Two</a></h2>
+        </li>
+      </ul>
+    </main>
+  </body>
+</html>

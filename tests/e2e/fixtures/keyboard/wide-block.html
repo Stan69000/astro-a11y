@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Style change on a block that does not tell which link is focused</title>
+    <style>
+      a:focus-visible {
+        outline: none;
+      }
+      main:focus-within {
+        background: #eef2ff;
+      }
+      .shared:has(a:focus-visible) {
+        outline: 3px solid #1d4ed8;
+      }
+      .transparent:has(a:focus-visible) {
+        outline: 3px solid transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="shared">
+        <p><a id="one" href="/one">One</a></p>
+        <p><a id="two" href="/two">Two</a></p>
+      </section>
+      <section class="transparent">
+        <p><a id="three" href="/three">Three</a></p>
+      </section>
+    </main>
+  </body>
+</html>

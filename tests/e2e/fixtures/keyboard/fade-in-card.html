@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Card that fades in while its link has no focus style</title>
+    <style>
+      a:focus-visible {
+        outline: none;
+      }
+      article {
+        opacity: 0;
+      }
+      article.visible {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <article>
+        <p><a id="hidden-focus" href="/one">One</a></p>
+      </article>
+      <p><a id="other" href="/two" style="outline: 2px solid">Two</a></p>
+    </main>
+    <script>
+      document.getElementById('other').addEventListener('focus', () => {
+        document.querySelector('article').classList.add('visible');
+      });
+    </script>
+  </body>
+</html>

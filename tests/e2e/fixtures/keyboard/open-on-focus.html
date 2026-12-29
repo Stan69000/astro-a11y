@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Submenu that opens on focus, while its link has no focus style</title>
+    <style>
+      a:focus-visible {
+        outline: none;
+      }
+      #submenu a {
+        outline: 2px solid;
+      }
+      #submenu {
+        display: none;
+      }
+      li:focus-within #submenu {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <ul>
+      <li>
+        <p><a id="menu" href="/one">One</a></p>
+        <div id="submenu"><a href="/two">Two</a></div>
+      </li>
+    </ul>
+  </body>
+</html>

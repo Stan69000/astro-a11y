@@ -93,12 +93,15 @@ const MESSAGES = {
 };
 
 const MAX_TABS = 60;
+// Tab stops inside one date or time field; datetime-local has the most (8 with AM/PM and the picker).
+const MAX_FIELD_STOPS = 10;
 const RULE_IDS = Object.keys(KEYBOARD_RULES);
 
 /** Runs inside the page: shared helpers, injected once per check. */
 const PAGE_HELPERS = `
   window.__astroA11yKeyboard = {
     ids: new WeakMap(),
+    cardsOf: new WeakMap(),
     nextId: 0,
     uid(el) {
       if (!this.ids.has(el)) this.ids.set(el, ++this.nextId);
@@ -131,7 +134,27 @@ const PAGE_HELPERS = `
       const props = ['outlineStyle', 'outlineWidth', 'outlineColor', 'boxShadow', 'borderTopColor',
         'borderBottomColor', 'borderBottomWidth', 'backgroundColor', 'color', 'textDecorationLine', 'opacity'];
       const snap = (e, pseudo) => { const cs = getComputedStyle(e, pseudo); return props.map((p) => cs[p]).join('|'); };
-      return [snap(el), snap(el, '::before'), snap(el, '::after'), el.parentElement ? snap(el.parentElement) : ''].join('#');
+      return [snap(el), snap(el, '::before'), snap(el, '::after'), el.parentElement ? snap(el.parentElement) : '',
+        ...this.cards(el).map((card) => this.frame(card))].join('#');
+    },
+    // Ancestors that hold no other focusable element: an indicator drawn there, as with
+    // li:has(a:focus-visible), still tells which element has the focus. On a wider block it would not.
+    // Kept from the first call: a menu that opens on focus must not change the list.
+    cards(el) {
+      if (this.cardsOf.has(el)) return this.cardsOf.get(el);
+      const cards = [];
+      for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+        if (this.tabbables(node).some((other) => other !== el)) break;
+        cards.push(node);
+      }
+      this.cardsOf.set(el, cards);
+      return cards;
+    },
+    // No opacity or text color here: they also change when a card fades in on scroll.
+    frame(el) {
+      const cs = getComputedStyle(el);
+      const outline = this.hasVisibleOutline(el) ? [cs.outlineStyle, cs.outlineWidth, cs.outlineColor] : [];
+      return [...outline, cs.boxShadow, cs.borderTopColor, cs.borderBottomColor, cs.borderBottomWidth, cs.backgroundColor].join('|');
     },
     hasVisibleOutline(el) {
       const cs = getComputedStyle(el);
@@ -139,8 +162,8 @@ const PAGE_HELPERS = `
       const transparent = /rgba\\([^)]*,\\s*0\\)|transparent/.test(cs.outlineColor);
       return cs.outlineStyle !== 'none' && width > 0 && !transparent;
     },
-    tabbableCount() {
-      const candidates = document.querySelectorAll(
+    tabbables(root) {
+      const candidates = root.querySelectorAll(
         'a[href], area[href], button, input, select, textarea, iframe, summary, [tabindex], [contenteditable=""], [contenteditable="true"], audio[controls], video[controls]'
       );
       return Array.from(candidates).filter((el) => {
@@ -148,7 +171,7 @@ const PAGE_HELPERS = `
         if (el.localName === 'input' && el.type === 'hidden') return false;
         const style = getComputedStyle(el);
         return el.getClientRects().length > 0 && style.visibility !== 'hidden';
-      }).length;
+      });
     }
   };
 `;
@@ -186,6 +209,10 @@ async function describe(handle) {
     target: window.__astroA11yKeyboard.selector(el),
     html: el.outerHTML.slice(0, 300),
     isBody: el === document.body || el === document.documentElement || el === null,
+    // Chromium gives day, month, year and the picker button one Tab stop each.
+    hasInnerStops:
+      el.localName === 'input' &&
+      ['date', 'datetime-local', 'month', 'time', 'week'].includes(el.type),
     // Focus is inside a frame, or inside a closed shadow root (e.g. Cloudflare Turnstile):
     // the page only sees the host, which Tab could not reach on its own (tabIndex -1).
     isEmbedded:
@@ -220,7 +247,9 @@ export async function runKeyboardChecks(page, url, mode, { lang = 'en' } = {}) {
     window.scrollTo(0, 0);
   });
 
-  const tabbables = await page.evaluate(() => window.__astroA11yKeyboard.tabbableCount());
+  const tabbables = await page.evaluate(
+    () => window.__astroA11yKeyboard.tabbables(document).length
+  );
   if (tabbables === 0) {
     return { issues: [], outcomes: Object.fromEntries(RULE_IDS.map((id) => [id, 'inapplicable'])) };
   }
@@ -228,6 +257,7 @@ export async function runKeyboardChecks(page, url, mode, { lang = 'en' } = {}) {
   const issues = [];
   const visited = []; // { handle, info, focusedStyle, outline }
   let trap = null;
+  let fieldStops = 0;
 
   for (let i = 0; i < Math.min(tabbables + 5, MAX_TABS); i++) {
     const handle = await pressTab(page);
@@ -241,6 +271,12 @@ export async function runKeyboardChecks(page, url, mode, { lang = 'en' } = {}) {
         await handle.dispose();
         continue;
       }
+      if (info.hasInnerStops && index === visited.length - 1 && fieldStops < MAX_FIELD_STOPS) {
+        fieldStops++;
+        i--; // These stops must not shorten the walk through the page.
+        await handle.dispose();
+        continue;
+      }
       // Back on an element already visited without passing through the end of the page.
       if (visited.length < tabbables) {
         trap = visited.slice(index).map((entry) => entry.info);
@@ -249,6 +285,7 @@ export async function runKeyboardChecks(page, url, mode, { lang = 'en' } = {}) {
       break;
     }
 
+    fieldStops = 0;
     const [focusedStyle, outline] = await handle.evaluate((el) => [
       window.__astroA11yKeyboard.snapshot(el),
       window.__astroA11yKeyboard.hasVisibleOutline(el)
