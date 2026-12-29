@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-29
+
 ### Fixed
 
 - No more false `keyboard-focus-visible` when the indicator is drawn on the card around a link, e.g. `li:has(a:focus-visible) { outline: … }`. Only blocks that hold no other focusable element count: a change on a wider block does not show which element has the focus.
